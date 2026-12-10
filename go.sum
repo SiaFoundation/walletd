@@ -44,8 +44,8 @@ github.com/twitchyliquid64/golang-asm v0.15.1 h1:SU5vSMR7hnwNxj24w34ZyCi/FmDZTkS
 github.com/twitchyliquid64/golang-asm v0.15.1/go.mod h1:a1lVb/DtPvCB8fslRZhAngC2+aY1QWCk3Cedj/Gdt08=
 go.etcd.io/bbolt v1.5.0 h1:S7GAl7Fxv12yohbwFfIbQCGDWbQbtDGPET4P/bD4lxU=
 go.etcd.io/bbolt v1.5.0/go.mod h1:mkltfYE5aUHQxUct9N9V+Kp7aSjFqjgrhcXIS70Lrdk=
-go.sia.tech/core v0.21.9 h1:sCA0fPXbJqytpfPNlanJ4pBEj1VmCTV8phkcpxpCdvs=
-go.sia.tech/core v0.21.9/go.mod h1:o2VcNdL0UgyOoESuoKuRFujyiY306TwnY26MJHSQK1w=
+go.sia.tech/core v0.22.0 h1:hGlPoaaTOjQN/y2UMIrA2jIesqQX450GJ3XTD+13XAI=
+go.sia.tech/core v0.22.0/go.mod h1:rIr/mZC5vT0zjNIJqQXsnw5aqfiBUqQSYL0Y1RG92K8=
 go.sia.tech/coreutils v0.25.4 h1:51nRWtIqetufULU3FxgOKwk9uDr1hLqYj7NKYdJX0eU=
 go.sia.tech/coreutils v0.25.4/go.mod h1:S8YBKVjt8AsagJHmNO7ot2jezHS9cZeSGW+fQo2t4MA=
 go.sia.tech/jape v0.14.4 h1:YlWzSVhpQYixJaEYt++RDeWjDBU4RoijTym3aPS75mc=
