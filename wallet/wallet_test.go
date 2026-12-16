@@ -1346,6 +1346,8 @@ func TestFullIndex(t *testing.T) {
 	addr2 := types.StandardUnlockHash(pk2.PublicKey())
 
 	network, genesisBlock := testV2Network(addr2)
+	// raise the require height to allow mining v1 blocks
+	network.HardforkV2.RequireHeight = 250
 	tn := newTestNode(t, network, genesisBlock, wallet.WithIndexMode(wallet.IndexModeFull))
 	db, cm, wm := tn.Store, tn.Chain, tn.manager
 
@@ -1547,6 +1549,8 @@ func TestEvents(t *testing.T) {
 	addr2 := types.StandardUnlockHash(pk2.PublicKey())
 
 	network, genesisBlock := testV2Network(addr2)
+	// raise the require height to allow mining v1 blocks
+	network.HardforkV2.RequireHeight = 250
 	tn := newTestNode(t, network, genesisBlock, wallet.WithIndexMode(wallet.IndexModeFull))
 	db, cm, wm := tn.Store, tn.Chain, tn.manager
 
@@ -2377,6 +2381,8 @@ func TestReorgV2(t *testing.T) {
 	addr := types.StandardUnlockHash(pk.PublicKey())
 
 	network, genesisBlock := testV2Network(types.VoidAddress)
+	// raise the require height to allow mining v1 blocks
+	network.HardforkV2.RequireHeight = 250
 	tn := newTestNode(t, network, genesisBlock)
 	genesisState := tn.Chain.TipState()
 	db, cm, wm := tn.Store, tn.Chain, tn.manager
@@ -2582,6 +2588,8 @@ func TestOrphansV2(t *testing.T) {
 	addr := types.StandardUnlockHash(pk.PublicKey())
 
 	network, genesisBlock := testV2Network(types.VoidAddress)
+	// raise the require height to allow mining v1 blocks
+	network.HardforkV2.RequireHeight = 250
 	tn := newTestNode(t, network, genesisBlock)
 	db, cm, wm := tn.Store, tn.Chain, tn.manager
 
