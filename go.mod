@@ -1,4 +1,4 @@
-module go.sia.tech/walletd/v2 // v2.16.1
+module go.sia.tech/walletd/v2 // v2.16.2
 
 go 1.26.0
 

@@ -1,3 +1,9 @@
+## 2.16.2 (2026-12-16)
+
+### Fixes
+
+- Update core from v0.21.8 to v0.22.1 and coreutils from v0.25.3 to v0.25.6.
+
 ## 2.16.1 (2026-10-30)
 
 ### Fixes
