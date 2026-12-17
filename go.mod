@@ -3,7 +3,7 @@ module go.sia.tech/walletd/v2 // v2.16.2
 go 1.26.0
 
 require (
-	github.com/mattn/go-sqlite3 v1.14.54
+	github.com/mattn/go-sqlite3 v1.14.55
 	go.sia.tech/core v0.22.2
 	go.sia.tech/coreutils v0.25.7
 	go.sia.tech/jape v0.14.5
