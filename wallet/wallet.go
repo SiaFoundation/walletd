@@ -362,8 +362,15 @@ func AppliedEvents(cs consensus.State, b types.Block, cu ChainUpdate, relevant f
 			missed = true
 		}
 
-		if relevant(fce.V2FileContract.HostOutput.Address) {
-			element := sces[types.FileContractID(fce.ID).V2HostOutputID()]
+		// use the created outputs' addresses; a renewal can change them
+		for _, id := range []types.SiacoinOutputID{
+			types.FileContractID(fce.ID).V2HostOutputID(),
+			types.FileContractID(fce.ID).V2RenterOutputID(),
+		} {
+			element, ok := sces[id]
+			if !ok || !relevant(element.SiacoinOutput.Address) {
+				continue
+			}
 			addEvent(types.Hash256(element.ID), element.MaturityHeight, EventTypeV2ContractResolution, wallet.EventV2ContractResolution{
 				Resolution: types.V2FileContractResolution{
 					Parent:     fce,
@@ -371,19 +378,7 @@ func AppliedEvents(cs consensus.State, b types.Block, cu ChainUpdate, relevant f
 				},
 				SiacoinElement: element,
 				Missed:         missed,
-			}, []types.Address{fce.V2FileContract.HostOutput.Address})
-		}
-
-		if relevant(fce.V2FileContract.RenterOutput.Address) {
-			element := sces[types.FileContractID(fce.ID).V2RenterOutputID()]
-			addEvent(types.Hash256(element.ID), element.MaturityHeight, EventTypeV2ContractResolution, wallet.EventV2ContractResolution{
-				Resolution: types.V2FileContractResolution{
-					Parent:     fce,
-					Resolution: res,
-				},
-				SiacoinElement: element,
-				Missed:         missed,
-			}, []types.Address{fce.V2FileContract.RenterOutput.Address})
+			}, []types.Address{element.SiacoinOutput.Address})
 		}
 	}
 
@@ -398,13 +393,10 @@ func AppliedEvents(cs consensus.State, b types.Block, cu ChainUpdate, relevant f
 	}
 
 	// handle foundation subsidy
-	if relevant(cs.FoundationManagementAddress) {
-		element, ok := sces[cs.Index.ID.FoundationOutputID()]
-		if ok {
-			addEvent(types.Hash256(element.ID), element.MaturityHeight, EventTypeFoundationSubsidy, wallet.EventPayout{
-				SiacoinElement: element,
-			}, []types.Address{element.SiacoinOutput.Address})
-		}
+	if element, ok := sces[cs.Index.ID.FoundationOutputID()]; ok && relevant(element.SiacoinOutput.Address) {
+		addEvent(types.Hash256(element.ID), element.MaturityHeight, EventTypeFoundationSubsidy, wallet.EventPayout{
+			SiacoinElement: element,
+		}, []types.Address{element.SiacoinOutput.Address})
 	}
 
 	return events
