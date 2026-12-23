@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/mattn/go-sqlite3 v1.14.55
 	go.sia.tech/core v0.22.2
-	go.sia.tech/coreutils v0.25.8
+	go.sia.tech/coreutils v0.25.9
 	go.sia.tech/jape v0.14.5
 	go.sia.tech/web/walletd v0.37.1
 	go.uber.org/zap v1.28.0
