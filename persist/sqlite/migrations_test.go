@@ -4,10 +4,13 @@ import (
 	"database/sql"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"go.sia.tech/core/types"
+	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest"
+	"go.uber.org/zap/zaptest/observer"
 )
 
 // nolint:misspell
@@ -318,5 +321,60 @@ func TestMigrationConsistency(t *testing.T) {
 				t.Errorf("unexpected column %s.%s", k, c)
 			}
 		}
+	}
+}
+
+func TestMigrationLogging(t *testing.T) {
+	fp := filepath.Join(t.TempDir(), "walletd.sqlite3")
+	db, err := sql.Open("sqlite3", sqliteFilepath(fp))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	if _, err := db.Exec(initialSchema); err != nil {
+		t.Fatal(err)
+	} else if _, err := db.Exec(`INSERT INTO global_settings (id, db_version, index_mode, element_num_leaves, last_indexed_tip) VALUES (0, 1, 0, 0, ?)`, encode(types.ChainIndex{})); err != nil {
+		t.Fatal(err)
+	} else if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	// openDatabase opens the database and returns the messages logged at the
+	// default level.
+	openDatabase := func(fp string) (messages []string) {
+		t.Helper()
+
+		core, logs := observer.New(zap.InfoLevel)
+		store, err := OpenDatabase(fp, WithLog(zap.New(core)))
+		if err != nil {
+			t.Fatal(err)
+		} else if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range logs.All() {
+			messages = append(messages, entry.Message)
+		}
+		return
+	}
+
+	const upgradeMessage = "database upgrade required, this may take a while"
+
+	// the upgrade should be logged once, before any migration runs
+	messages := openDatabase(fp)
+	if len(messages) == 0 || messages[0] != upgradeMessage {
+		t.Fatalf("expected first message to be %q, got %q", upgradeMessage, messages)
+	} else if slices.Contains(messages[1:], upgradeMessage) {
+		t.Fatalf("expected upgrade to be logged once, got %q", messages)
+	}
+
+	// the upgrade should not be logged if the database is already up to date
+	if messages := openDatabase(fp); slices.Contains(messages, upgradeMessage) {
+		t.Fatalf("unexpected upgrade message for up to date database: %q", messages)
+	}
+
+	// the upgrade should not be logged for a new database
+	if messages := openDatabase(filepath.Join(t.TempDir(), "walletd.sqlite3")); slices.Contains(messages, upgradeMessage) {
+		t.Fatalf("unexpected upgrade message for new database: %q", messages)
 	}
 }
